@@ -592,3 +592,4 @@ html.hc .fan-tip,html.hc .fan-meta,html.hc .fsw-k{color:#fff}
   .fan-stage{position:sticky;top:96px}
   .fan-stage canvas,.fan-stage .sim-msg{aspect-ratio:4/3}
 }
+.fan-note .warn{display:inline-block;vertical-align:-3px;color:var(--accent)}
