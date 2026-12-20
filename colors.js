@@ -26,6 +26,8 @@
     "75I": ["Walnut Brown", "Brun noyer"], "36I": ["Basalt Brown", "Brun basalte"], "74I": ["Rusty Steel", "Acier rouillé"], "37F": ["Pebble Gray", "Gris galet"], "35I": ["Greige", "Greige"],
     "76I": ["Cinnamon Sugar", "Sucre cannelle"], "39I": ["Mocha Luster", "Lustre moka"], "77I": ["Desert Dune", "Dune du désert"], "79F": ["Autumn Dusk", "Crépuscule d'automne"]
   };
+  /* לכל בית צבע שולחן בגוון שהגוונים שלו בולטים עליו: כהה לבהירים, חום חם לאפורים ולכחולים, אפור-כחלחל לחומים */
+  var DESKS = { neutral: "dark", present: "camel", smart: "camel", forest: "cognac", free: "slate" };
   var S = { h: "present", c: "" }, F = null, K = {}, txt = function (id) { var e = $(id); return e ? e.textContent : ""; };
   var lang = function () { return d.documentElement.lang || "he"; };
   function nameOf(c) { var l = lang(), n = NAMES[c.code]; return l === "he" || !n ? (l === "he" ? c.name : c.code) : n[l === "fr" ? 1 : 0]; }
@@ -61,7 +63,7 @@
     }
     try { history.replaceState(null, "", location.pathname + "?" + (c ? "c=" + c.code : "h=" + S.h) + (l !== "he" ? "&lang=" + l : "")); } catch (e) {}
   }
-  function deck() { if (!F) return; F.setColors(list(S.h).map(function (c) { return { code: c.code, hex: c.hex, rough: c.rough, name: nameOf(c) }; }), { title: houseName(S.h), sub: txt("fan-t-cover"), hex: "#c2c5c7", rough: 0.78 }); if (S.c) F.select(list(S.h).map(function (c) { return c.code; }).indexOf(S.c), true); }
+  function deck() { if (!F) return; F.setDesk("assets/desk/" + DESKS[S.h] + ".webp"); F.setColors(list(S.h).map(function (c) { return { code: c.code, hex: c.hex, rough: c.rough, name: nameOf(c) }; }), { title: houseName(S.h), sub: txt("fan-t-cover"), hex: "#c2c5c7", rough: 0.78 }); if (S.c) F.select(list(S.h).map(function (c) { return c.code; }).indexOf(S.c), true); }
   function pick(code, fromFan) {
     S.c = code && K[code] ? code : ""; if (S.c && houseOf(S.c) !== S.h) { S.h = houseOf(S.c); grid(); deck(); }
     if (F && !fromFan) { if (S.c) F.select(list(S.h).map(function (c) { return c.code; }).indexOf(S.c), true); else F.close(true); }
@@ -87,7 +89,7 @@
     if (!gl()) { no3d(); return; }
     /* הגופן של האתר נטען לפני שמדפיסים על הפסים, אחרת ההדפסה יוצאת בגופן ברירת המחדל */
     var go = function () { try {
-      F = AE3D.mountFan(cv, { background: "#c4c1bb", onLost: no3d,
+      F = AE3D.mountFan(cv, { background: "#2b1f19", onLost: no3d,
         onSelect: function (i) { var L = list(S.h); pick(i >= 0 && L[i] ? L[i].code : "", true); } });
       deck(); $("fan-load").hidden = true; window.__fan = F;
     } catch (e) { no3d(); } };
