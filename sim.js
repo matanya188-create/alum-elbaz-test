@@ -12,7 +12,7 @@
     be:   { kind: "window", op: "hinge", family: "belgian", s: ["4300", "4100"], n: [0, 1, 2], dn: 2, w: [60, 240, 140], h: [60, 240, 150], grid: 1, box: 1 },
     vit:  { kind: "vitrina", op: "slide", family: "standard", s: ["9000", "9200", "9400", "2200", "7300"], n: [2, 3, 4], dn: 4, w: [160, 600, 400], h: [200, 250, 240], dir: 1, box: 1 },
     door: { kind: "door", op: "hinge", family: "standard", s: ["4500", "5500", "4300"], n: [1, 2], dn: 1, w: [80, 220, 95], h: [200, 250, 215], box: 1 },
-    arw:  { kind: "window", op: "hinge", family: "standard", s: ["4500", "5500", "5600", "4300"], n: [1, 2], dn: 2, w: [60, 220, 120], h: [100, 220, 170], arch: 1 },
+    arw:  { kind: "window", op: "hinge", family: "standard", s: ["4500", "5500", "5600", "4300"], n: [1, 2], dn: 2, w: [50, 220, 120], h: [60, 220, 170], arch: 1 },
     ard:  { kind: "door", op: "hinge", family: "standard", s: ["4300", "4500", "5500"], n: [1, 2], dn: 2, w: [80, 220, 150], h: [210, 265, 250], arch: 1 },
     lou:  { kind: "window", op: "slide", family: "standard", s: ["7000", "9000", "1700"], n: [2, 3, 4], dn: 2, w: [80, 400, 160], h: [60, 220, 130], louver: 1, view: "out" },
     pal:  { kind: "pergola", s: [""], n: [0], dn: 0, w: [200, 700, 450], h: [230, 300, 260], dp: [150, 500, 320], pg: 1, view: "out" },
@@ -227,7 +227,7 @@
   /* ---- הדמיה על תמונה של הלקוח ----
      הלקוח מצלם או בוחר תמונה, מסמן את ארבע פינות הפתח, והמוצר מוצב בפתח בפרספקטיבה של התמונה.
      התמונה נקראת לזיכרון של הדפדפן בלבד: היא לא נשמרת ולא נשלחת, אלא אם הלקוח שולח בעצמו את תמונת ההדמיה. */
-  var phIn = $("ph-in"), phErr = $("ph-err"), H = ["ph-0", "ph-1", "ph-2", "ph-3"].map($), side = "out", phTry = 0;
+  var phIn = $("ph-in"), phErr = $("ph-err"), H = ["ph-0", "ph-1", "ph-2", "ph-3"].map($), side = "in", old = true, phView = null, phTry = 0;   /* old = בפתח כבר יש חלון, והוא נמחק מהתמונה */
   function phErrShow(id) { ["ph-e1", "ph-e2"].forEach(function (k) { $(k).hidden = k !== id; }); phErr.hidden = !id; }
   function phPlace() { if (!A) return; var W = A.img.width, Hh = A.img.height;
     H.forEach(function (b, i) { b.style.left = A.c[i][0] / W * 100 + "%"; b.style.top = A.c[i][1] / Hh * 100 + "%"; });
@@ -235,8 +235,8 @@
   /* ארבע הפינות חייבות להקיף שטח בלי להצטלב, ובסדר הנכון */
   function phOk() { var c = A.c, m = Math.max(A.img.width, A.img.height) * 0.05; for (var i = 0; i < 4; i++) { var p = c[i], q = c[(i + 1) % 4], r = c[(i + 2) % 4]; if ((q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0]) < m * m) return false; } return true; }
   function phBar() { var m = A.mark; $("ph").className = m ? "mk" : ""; $("ph-ov").hidden = !m; $("ph-done").hidden = !m; $("ph-n1").hidden = !m; $("ph-n2").hidden = m; $("ph-fix").hidden = m; $("ph-open").hidden = m || !A.v.movable(); $("ph-open").setAttribute("aria-pressed", String(open));
-    each("#ph-bar [data-side]", function (b) { b.hidden = m; b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === side)); }); }
-  function phShow() { var o = spec(); o.box = false; o.open = open ? 1 : 0; A.k = o.open; A.v.setSide(side); A.v.setCorners(A.c); if (!A.v.update(o)) { phMark(true); phErrShow("ph-e2"); return; } phBar(); }
+    each("#ph-bar [data-side]", function (b) { b.hidden = !m; b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === side)); }); $("ph-old").hidden = !m; $("ph-old").setAttribute("aria-pressed", String(old)); }
+  function phShow() { var o = spec(); o.box = false; o.open = open ? 1 : 0; A.k = o.open; A.v.setSide(side); A.v.setReplace(old && !!phView); A.v.setCorners(A.c); if (!A.v.update(o)) { phMark(true); phErrShow("ph-e2"); return; } phBar(); }
   /* הלקוח קובע גובה, והרוחב מוערך לפי הפרופורציות בתמונה. רוחב שהלקוח משנה בעצמו נשאר כמו שקבע */
   function phFit() { if (A.mark || (S.h === A.h && S.p === A.p)) return; var pr = P[S.p], r = A.r, w; if (r > 0.1 && r < 12) { w = S.h * r; if (w > pr.w[1]) { w = pr.w[1]; S.h = w / r; } if (w < pr.w[0]) { w = pr.w[0]; S.h = w / r; } S.w = Math.round(w / 5) * 5; S.h = Math.max(pr.h[0], Math.min(pr.h[1], Math.round(S.h / 5) * 5)); } A.h = S.h; A.p = S.p; }
   function phMark(on) { A.mark = on; phErrShow(""); if (on) { A.v.plain(); phPlace(); phBar(); } else {
@@ -249,11 +249,13 @@ A.r = AE3D.openingRatio([A.img.width, A.img.height], A.c); A.h = 0;
   function phStart(file) {
     phErrShow(""); if (!file || !V) return; var my = ++phTry;
     Promise.resolve().then(function () { if (!/^image\//.test(file.type || "image/")) throw 0; return createImageBitmap(file, { imageOrientation: "from-image" }); }).then(function (bm) {
+      /* הנוף שיופיע מאחורי הזכוכית כשהחלון הישן נמחק. אותו קובץ של חדר ההדמיה */
+      if (phView) return bm; var i = new Image(); i.src = "assets/sim/garden_day.webp"; return i.decode().then(function () { phView = i; }, function () {}).then(function () { return bm; }); }).then(function (bm) {
       if (my !== phTry) return; if (Math.min(bm.width, bm.height) < 200) throw 0;
       var k = Math.min(1, 1600 / Math.max(bm.width, bm.height)), im = d.createElement("canvas"); im.width = Math.round(bm.width * k); im.height = Math.round(bm.height * k); im.getContext("2d").drawImage(bm, 0, 0, im.width, im.height); if (bm.close) bm.close();
       if (A) A.v.dispose(); if (P[S.p].pg) { S.p = "vit"; var pr = P.vit; S.n = pr.dn; S.w = pr.w[2]; S.h = pr.h[2]; S.s = pr.s[0]; } S.b = 0; open = false;
       var c = d.createElement("canvas"); c.id = "ph-cv"; c.setAttribute("role", "img"); c.setAttribute("aria-label", cv.getAttribute("aria-label")); $("ph-fit").replaceChild(c, $("ph-cv"));
-      var W = im.width, Hh = im.height; A = { img: im, cv: c, mark: true, k: 0, c: [[W * 0.25, Hh * 0.28], [W * 0.75, Hh * 0.28], [W * 0.75, Hh * 0.72], [W * 0.25, Hh * 0.72]], v: AE3D.mountPhoto(c, { image: im, corners: [], maxSide: 1600, exposure: 0.66, reflection: 2.5, side: side }) };
+      var W = im.width, Hh = im.height; A = { img: im, cv: c, mark: true, k: 0, c: [[W * 0.25, Hh * 0.28], [W * 0.75, Hh * 0.28], [W * 0.75, Hh * 0.72], [W * 0.25, Hh * 0.72]], v: AE3D.mountPhoto(c, { image: im, corners: [], view: phView, maxSide: 2000, exposure: 0.66, reflection: 1, side: side }) };
       cv.hidden = true; $("sim-bar").hidden = true; $("sim-hint").hidden = true; $("sim-ph").hidden = true; $("ph").hidden = false; fix(); paint(); phMark(true); $("sim-cv").parentNode.scrollIntoView({ block: "start" }); H[0].focus({ preventScroll: true }); window.__ph = A;
     }).catch(function () { if (my === phTry) phErrShow("ph-e1"); });
   }
@@ -273,7 +275,8 @@ A.r = AE3D.openingRatio([A.img.width, A.img.height], A.c); A.h = 0;
   $("ph-fix").addEventListener("click", function () { phMark(true); H[0].focus({ preventScroll: true }); });
   $("ph-open").addEventListener("click", function () { open = !open; phBar(); phOpen(open ? 1 : 0); });
   $("ph-back").addEventListener("click", function () { phLeave(); $("sim-ph").focus({ preventScroll: true }); });
-  each("#ph-bar [data-side]", function (b) { b.addEventListener("click", function () { side = b.getAttribute("data-side"); phShow(); }); });
+  each("#ph-bar [data-side]", function (b) { b.addEventListener("click", function () { side = b.getAttribute("data-side"); phBar(); }); });
+  $("ph-old").addEventListener("click", function () { old = !old; phBar(); });
 
   function swatches() {
     var box = $("sim-c"), L = (window.AE3D && AE3D.KLIL) || []; if (!L.length) return;

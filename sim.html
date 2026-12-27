@@ -25,7 +25,7 @@
 <link rel="preload" href="fonts/plex-hebrew-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="styles.css?v=03e23463">
-<script src="fresh.js" data-b="20261227-193212"></script>
+<script src="fresh.js" data-b="20261227-194741"></script>
 <script src="boot.js?v=f866fdd4"></script>
 </head>
 <body>
@@ -69,7 +69,7 @@
     <p class="lead" data-i18n="sim.lead">בוחרים מוצר, מידות וצבע, פותחים וסוגרים, ושולחים לנו לקבלת הצעת מחיר.</p>
     <div class="sim-grid">
       <div class="sim-stage" id="sim-stage">
-        <canvas id="sim-cv" role="img" aria-label="הדמיה תלת־ממדית של המוצר" data-i18n-label="sim.cv" data-engine="ae3d.min.js?v=907155d5"></canvas>
+        <canvas id="sim-cv" role="img" aria-label="הדמיה תלת־ממדית של המוצר" data-i18n-label="sim.cv" data-engine="ae3d.min.js?v=b9a41eb4"></canvas>
         <p class="sim-msg" id="sim-load" data-i18n="sim.load">טוען את ההדמיה…</p>
         <p class="sim-msg" id="sim-no" hidden data-i18n="sim.no">המכשיר הזה לא מציג תלת־ממד. אפשר לראות את העבודות שלנו בגלריה, או לשלוח לנו הודעה.</p>
         <div class="sim-bar" id="sim-bar" hidden>
@@ -90,16 +90,17 @@
               <button type="button" class="ph-h" id="ph-0" aria-label="פינה שמאלית עליונה. אפשר להזיז עם החיצים" data-i18n-label="ph.c0"></button><button type="button" class="ph-h" id="ph-1" aria-label="פינה ימנית עליונה. אפשר להזיז עם החיצים" data-i18n-label="ph.c1"></button><button type="button" class="ph-h" id="ph-2" aria-label="פינה ימנית תחתונה. אפשר להזיז עם החיצים" data-i18n-label="ph.c2"></button><button type="button" class="ph-h" id="ph-3" aria-label="פינה שמאלית תחתונה. אפשר להזיז עם החיצים" data-i18n-label="ph.c3"></button>
               <canvas class="ph-lo" id="ph-lo" width="220" height="220" hidden aria-hidden="true"></canvas></div></div>
           <div class="sim-bar" id="ph-bar">
+            <button type="button" class="chip" data-side="in" aria-pressed="true" data-i18n="ph.ins">צולם מבפנים</button>
+            <button type="button" class="chip" data-side="out" aria-pressed="false" data-i18n="ph.out">צולם מבחוץ</button>
+            <button type="button" class="chip" id="ph-old" aria-pressed="true" data-i18n="ph.old">יש שם חלון קיים</button>
             <button type="button" class="chip on" id="ph-done" data-i18n="ph.done">סימנתי, להציג את ההדמיה</button>
             <button type="button" class="chip" id="ph-open" aria-pressed="false" data-i18n="sim.open">פתיחה</button>
-            <button type="button" class="chip" data-side="out" aria-pressed="true" data-i18n="ph.out">צולם מבחוץ</button>
-            <button type="button" class="chip" data-side="in" aria-pressed="false" data-i18n="ph.ins">צולם מבפנים</button>
             <button type="button" class="chip" id="ph-fix" data-i18n="ph.fix">תיקון הסימון</button>
             <button type="button" class="chip" id="ph-new" data-i18n="ph.new">תמונה אחרת</button>
             <button type="button" class="chip" id="ph-back" data-i18n="ph.back">חזרה לחדר ההדמיה</button>
           </div>
-          <p class="sim-hint" id="ph-n1" data-i18n="ph.n1">גוררים את ארבע הנקודות בדיוק לפינות הפתח. התמונה נשארת במכשיר שלכם ולא נשלחת לשום מקום.</p>
-          <p class="sim-hint" id="ph-n2" hidden data-i18n="ph.n2">עכשיו בוחרים מוצר, צבע וחלוקה, ורואים אותם אצלכם בבית. קובעים את הגובה, והרוחב מוערך לפי התמונה (אפשר לתקן). המידה הסופית נקבעת במדידה שלנו. התוצאה הכי טובה מתקבלת על פתח ריק, בתמונה ביום ומול הפתח.</p>
+          <p class="sim-hint" id="ph-n1" data-i18n="ph.n1">גוררים את ארבע הנקודות בדיוק לפינות החלון הקיים, כולל המסגרת, או לפינות הפתח אם הוא ריק. התמונה נשארת במכשיר שלכם ולא נשלחת לשום מקום.</p>
+          <p class="sim-hint" id="ph-n2" hidden data-i18n="ph.n2">עכשיו בוחרים מוצר, צבע וחלוקה, ורואים אותם אצלכם בבית. קובעים את הגובה, והרוחב מוערך לפי התמונה (אפשר לתקן). המידה הסופית נקבעת במדידה שלנו. הנוף שמאחורי הזכוכית להמחשה בלבד.</p>
         </div>
         <p class="sim-hint ph-err" id="ph-err" role="alert" hidden><span id="ph-e1" hidden data-i18n="ph.e1">לא הצלחנו לפתוח את התמונה. נסו תמונה אחרת, בפורמט JPG או PNG.</span><span id="ph-e2" hidden data-i18n="ph.e2">הסימון לא מתאים לפתח. גררו כל נקודה לפינה שלה, בלי שהקווים יצטלבו.</span></p>
       </div>
@@ -168,7 +169,7 @@
 <div id="nt-t" hidden><span data-k="ord" data-i18n="nt.ord">הזמנה</span><span data-k="done" data-i18n="nt.done">הושלם השלב:</span><span data-k="next" data-i18n="nt.next">השלב הבא:</span><span data-k="given" data-i18n="nt.given">ההזמנה נמסרה, ותעודת האחריות מחכה לכם באזור האישי.</span><span data-k="st1" data-i18n="tr.st1">קליטת הזמנה</span><span data-k="st2" data-i18n="tr.st2">הכנת חומר וצביעה</span><span data-k="st3" data-i18n="tr.st3">מדידות סופיות</span><span data-k="st4" data-i18n="tr.st4">ייצור במפעל</span><span data-k="st5" data-i18n="tr.st5">מוכן להתקנה</span><span data-k="st6" data-i18n="tr.st6">התקנה בשטח</span><span data-k="st7" data-i18n="tr.st7">מסירה ואחריות</span></div>
 <script src="track-demo.js"></script>
 <script type="module" src="notify.js?v=5a2d34db"></script>
-<script src="sim.js?v=e03a7ca6" defer></script>
-<script src="site.js?v=62ae0501" defer></script>
+<script src="sim.js?v=f721b507" defer></script>
+<script src="site.js?v=993539bb" defer></script>
 </body>
 </html>
