@@ -330,8 +330,12 @@ html.ul a{text-decoration:underline!important;text-underline-offset:4px;outline:
 #sim-paste[hidden],#sim-direct[hidden]{display:none}
 #sim-direct a{display:inline-block;padding:6px 0;color:var(--text);text-decoration:underline}
 .sim-hint,.sim-note{margin-top:8px;font-size:.85rem;color:var(--muted);max-width:60ch}
-#sim-ph{margin-top:14px;display:inline-flex;align-items:center;gap:10px;white-space:normal;text-align:start}
-.sim-stage canvas[hidden],#sim-ph[hidden],#ph[hidden],#ph-ov[hidden],.ph-lo[hidden],.ph-err[hidden]{display:none}
+.ph-go{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.ph-go .btn{display:inline-flex;align-items:center;gap:10px;white-space:normal;text-align:start}
+.sim-stage canvas[hidden],#sim-ph[hidden],#sim-cam[hidden],.ph-mo,#ph[hidden],#ph-ov[hidden],.ph-lo[hidden],.ph-err[hidden]{display:none}
+/* מצלמה: רק במכשיר עם מסך מגע. במחשב נשאר כפתור אחד לבחירת קובץ */
+@media (pointer:coarse){.ph-mo{display:inline}.ph-pc{display:none}}
+@media not all and (pointer:coarse){#sim-cam,#ph-cam{display:none}}
 .ph-fit{position:relative;width:fit-content;max-width:100%;margin-inline:auto}
 .sim-stage .ph-fit #ph-cv{width:auto;height:auto;max-width:100%;max-height:min(52vh,460px);min-height:0;border-radius:var(--r);touch-action:pan-y}
 .sim-stage #ph:not(.mk) #ph-cv{max-height:min(40vh,460px)}

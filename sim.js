@@ -227,7 +227,7 @@
   /* ---- הדמיה על תמונה של הלקוח ----
      הלקוח מצלם או בוחר תמונה, מסמן את ארבע פינות הפתח, והמוצר מוצב בפתח בפרספקטיבה של התמונה.
      התמונה נקראת לזיכרון של הדפדפן בלבד: היא לא נשמרת ולא נשלחת, אלא אם הלקוח שולח בעצמו את תמונת ההדמיה. */
-  var phIn = $("ph-in"), phErr = $("ph-err"), H = ["ph-0", "ph-1", "ph-2", "ph-3"].map($), side = "in", old = true, phView = null, phTry = 0;   /* old = בפתח כבר יש חלון, והוא נמחק מהתמונה */
+  var phIn = $("ph-in"), phCap = $("ph-cap"), phErr = $("ph-err"), H = ["ph-0", "ph-1", "ph-2", "ph-3"].map($), side = "in", old = true, phView = null, phTry = 0;   /* old = בפתח כבר יש חלון, והוא נמחק מהתמונה */
   function phErrShow(id) { ["ph-e1", "ph-e2"].forEach(function (k) { $(k).hidden = k !== id; }); phErr.hidden = !id; }
   function phPlace() { if (!A) return; var W = A.img.width, Hh = A.img.height;
     H.forEach(function (b, i) { b.style.left = A.c[i][0] / W * 100 + "%"; b.style.top = A.c[i][1] / Hh * 100 + "%"; });
@@ -245,7 +245,7 @@ A.r = AE3D.openingRatio([A.img.width, A.img.height], A.c); A.h = 0;
       apply(); } }
   function phOpen(k) { var t0 = performance.now(), from = A.k, me = A, red = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; me.run = (me.run || 0) + 1; var id = me.run;
     (function step(t) { if (A !== me || me.run !== id || me.mark) return; var q = red ? 1 : Math.min(1, Math.max(0, t - t0) / 1400), e = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; me.k = from + (k - from) * e; me.v.setOpen(me.k); if (q < 1) requestAnimationFrame(step); })(t0); }
-  function phLeave() { if (!A) return; A.v.dispose(); A = null; $("ph").hidden = true; cv.hidden = false; $("sim-bar").hidden = false; $("sim-hint").hidden = false; $("sim-ph").hidden = false; apply(); }
+  function phLeave() { if (!A) return; A.v.dispose(); A = null; $("ph").hidden = true; cv.hidden = false; $("sim-bar").hidden = false; $("sim-hint").hidden = false; $("sim-ph").hidden = $("sim-cam").hidden = false; apply(); }
   function phStart(file) {
     phErrShow(""); if (!file || !V) return; var my = ++phTry;
     Promise.resolve().then(function () { if (!/^image\//.test(file.type || "image/")) throw 0; return createImageBitmap(file, { imageOrientation: "from-image" }); }).then(function (bm) {
@@ -256,8 +256,8 @@ A.r = AE3D.openingRatio([A.img.width, A.img.height], A.c); A.h = 0;
       if (A) A.v.dispose(); if (P[S.p].pg) { S.p = "vit"; var pr = P.vit; S.n = pr.dn; S.w = pr.w[2]; S.h = pr.h[2]; S.s = pr.s[0]; } S.b = 0; open = false;
       var c = d.createElement("canvas"); c.id = "ph-cv"; c.setAttribute("role", "img"); c.setAttribute("aria-label", cv.getAttribute("aria-label")); $("ph-fit").replaceChild(c, $("ph-cv"));
       var W = im.width, Hh = im.height; A = { img: im, cv: c, mark: true, k: 0, c: [[W * 0.25, Hh * 0.28], [W * 0.75, Hh * 0.28], [W * 0.75, Hh * 0.72], [W * 0.25, Hh * 0.72]], v: AE3D.mountPhoto(c, { image: im, corners: [], view: phView, maxSide: 2000, exposure: 0.66, reflection: 1, side: side }) };
-      cv.hidden = true; $("sim-bar").hidden = true; $("sim-hint").hidden = true; $("sim-ph").hidden = true; $("ph").hidden = false; fix(); paint(); phMark(true); $("sim-cv").parentNode.scrollIntoView({ block: "start" }); H[0].focus({ preventScroll: true }); window.__ph = A;
-    }).catch(function () { if (my === phTry) phErrShow("ph-e1"); });
+      cv.hidden = true; $("sim-bar").hidden = true; $("sim-hint").hidden = true; $("sim-ph").hidden = $("sim-cam").hidden = true; $("ph").hidden = false; fix(); paint(); phMark(true); $("sim-cv").parentNode.scrollIntoView({ block: "start" }); H[0].focus({ preventScroll: true }); window.__ph = A;
+    }).catch(function () { if (my === phTry) { phErrShow("ph-e1"); phErr.scrollIntoView({ block: "center" }); } });
   }
   /* זכוכית מגדלת בזמן גרירה, כי האצבע מסתירה את הפינה */
   function loupe(i) { var l = $("ph-lo"), x = l.getContext("2d"), q = A.c[i], z = Math.max(A.img.width, A.img.height) / 14; l.hidden = false; l.className = "ph-lo " + (q[0] < A.img.width / 2 ? "r" : "l");
@@ -269,8 +269,8 @@ A.r = AE3D.openingRatio([A.img.width, A.img.height], A.c); A.h = 0;
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { b.addEventListener(n, function () { g = null; $("ph-lo").hidden = true; }); });
     b.addEventListener("keydown", function (e) { var v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!v || !A) return; e.preventDefault(); var st = A.img.width / (e.shiftKey ? 25 : 200); phMove(i, A.c[i][0] + v[0] * st, A.c[i][1] + v[1] * st); });
   });
-  $("sim-ph").addEventListener("click", function () { phIn.click(); }); $("ph-new").addEventListener("click", function () { phIn.click(); });
-  phIn.addEventListener("change", function () { phStart(phIn.files[0]); phIn.value = ""; });
+  $("sim-ph").addEventListener("click", function () { phIn.click(); }); $("sim-cam").addEventListener("click", function () { phCap.click(); }); $("ph-cam").addEventListener("click", function () { phCap.click(); }); $("ph-new").addEventListener("click", function () { phIn.click(); });
+  [phIn, phCap].forEach(function (n) { n.addEventListener("change", function () { phStart(n.files[0]); n.value = ""; }); });
   $("ph-done").addEventListener("click", function () { if (!phOk()) { phErrShow("ph-e2"); return; } phMark(false); $("ph-fix").focus({ preventScroll: true }); });
   $("ph-fix").addEventListener("click", function () { phMark(true); H[0].focus({ preventScroll: true }); });
   $("ph-open").addEventListener("click", function () { open = !open; phBar(); phOpen(open ? 1 : 0); });
@@ -283,7 +283,7 @@ A.r = AE3D.openingRatio([A.img.width, A.img.height], A.c); A.h = 0;
     if (!box.firstChild) L.forEach(function (c) { var b = d.createElement("button"); b.type = "button"; b.className = "sw"; b.setAttribute("data-v", c.code); b.setAttribute("aria-pressed", "false"); b.style.backgroundColor = c.hex; box.appendChild(b); });
     each("#sim-c .sw", function (b) { var c = colorOf(b.getAttribute("data-v")); b.setAttribute("aria-label", colorLabel(c)); b.title = colorLabel(c); });
   }
-  function fail() { if (A) { try { A.v.dispose(); } catch (e) {} A = null; } $("ph").hidden = $("sim-ph").hidden = true; $("sim-load").hidden = true; $("sim-no").hidden = false; $("sim-bar").hidden = true; paste.hidden = direct.hidden = true; cv.hidden = true; if (V) { try { V.dispose(); } catch (e) {} V = null; } }
+  function fail() { if (A) { try { A.v.dispose(); } catch (e) {} A = null; } $("ph").hidden = $("sim-ph").hidden = $("sim-cam").hidden = true; $("sim-load").hidden = true; $("sim-no").hidden = false; $("sim-bar").hidden = true; paste.hidden = direct.hidden = true; cv.hidden = true; if (V) { try { V.dispose(); } catch (e) {} V = null; } }
   function gl() { try { return !!(window.WebGL2RenderingContext && d.createElement("canvas").getContext("webgl2")); } catch (e) { return false; } }
 
   fromUrl(); fix(); paint();
@@ -294,7 +294,7 @@ A.r = AE3D.openingRatio([A.img.width, A.img.height], A.c); A.h = 0;
     try {
       var base = "assets/sim/";
       V = AE3D.mount(cv, { textures: { floor: base + "floor_oak.webp", floorRx: 4.2, floorRy: 3.5, stucco: base + "stucco.webp", backdrop: base + "garden_day.webp", backdropEve: base + "garden_eve.webp", backdropSide: base + "garden_day_side.jpg", backdropSideEve: base + "garden_eve_side.jpg", backdropBase: 0.425, roomWall: base + "room_wall.webp", roomWallAspect: 2.4 }, onLost: fail });
-      swatches(); apply(); $("sim-ph").hidden = !window.createImageBitmap;
+      swatches(); apply(); $("sim-ph").hidden = $("sim-cam").hidden = !window.createImageBitmap;
       $("sim-load").hidden = true; $("sim-bar").hidden = false; paste.hidden = !canCopy(); window.__sim = V;
     } catch (e) { fail(); }
   };
