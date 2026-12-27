@@ -27,7 +27,7 @@
     { k: "sl", v: ["same", "wood"], on: function (p) { return p.pg === 1; } }
   ];
   var DIRS = ["center", "toright", "toleft"], GLASS = ["clear", "frost", "tint"];
-  var S = { p: "vit", n: 4, w: 400, h: 240, c: "95F", d: "center", g: "clear", b: 0, o: "electric", os: "right", s: "9000", hd: "", hf: "black", a: "round", rf: "fabric", cl: "cream", sp: "posts", sl: "same", dp: 320 }, V = null, open = false, mode = "turn", night = false, shut = false, viewDef = "in";
+  var S = { p: "vit", n: 4, w: 400, h: 240, c: "95F", d: "center", g: "clear", b: 0, o: "electric", os: "right", s: "9000", hd: "", hf: "black", a: "round", rf: "fabric", cl: "cream", sp: "posts", sl: "same", dp: 320 }, V = null, open = false, mode = "turn", night = false, shut = false, viewDef = "in", A = null;   /* A = מצב "על התמונה שלי" כשהוא פעיל */
   var clampN = function (v, r) { v = Math.round(parseFloat(v)); return isFinite(v) ? Math.max(r[0], Math.min(r[1], v)) : r[2]; };
 
   /* הידיות שמתאימות לכל סדרה, לפי קטלוגי קליל. אותה טבלה כמו במנוע (handleOptions); הראשונה היא ברירת המחדל */
@@ -102,12 +102,12 @@
   /* ---- ציור הפקדים לפי המצב ---- */
   function paint() {
     var pr = P[S.p];
-    each("#sim-p .chip", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.p)); });
+    each("#sim-p .chip", function (b) { b.hidden = !!(A && P[b.getAttribute("data-v")].pg); b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.p)); });
     each("#sim-s .chip", function (b) { var v = b.getAttribute("data-v"); b.hidden = pr.s.indexOf(v) < 0; b.setAttribute("aria-pressed", String(v === S.s)); });
     each("#sim-n .chip", function (b) { var v = +b.getAttribute("data-v"); b.hidden = pr.n.indexOf(v) < 0; b.setAttribute("aria-pressed", String(v === S.n)); });
     var showDir = !!pr.dir && S.n >= 2; $("sim-fd").hidden = !showDir;
     each("#sim-d .chip", function (b) { var v = b.getAttribute("data-v"); b.hidden = v === "center" && S.n < 4; b.setAttribute("aria-pressed", String(v === S.d)); });
-    $("sim-fb").hidden = !pr.box;
+    $("sim-fb").hidden = !pr.box || !!A;
     each("#sim-b .chip", function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-v") === S.b)); });
     $("sim-fo").hidden = !S.b; $("sim-fos").hidden = !S.b;
     each("#sim-os .chip", function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === S.os)); });
@@ -154,7 +154,7 @@
     if (!I.shutter) shut = false;
     $("sim-shut").hidden = !I.shutter; $("sim-sh1").hidden = !!P[S.p].louver; $("sim-sh2").hidden = !P[S.p].louver; $("sim-shut").setAttribute("aria-pressed", String(shut));
   }
-  function apply() { fix(); paint(); if (V) { V.update(spec()); V.setOpen(open ? 1 : 0, mode); bar(); V.setShutter(shut ? 1 : 0);
+  function apply() { fix(); if (A) { S.b = 0; phFit(); paint(); if (!A.mark) phShow(); return; } paint(); if (V) { V.update(spec()); V.setOpen(open ? 1 : 0, mode); bar(); V.setShutter(shut ? 1 : 0);
     var v = P[S.p].view || "in"; if (v !== viewDef) { viewDef = v; V.view(v, true); } } }   /* תריס ופרגולה נראים קודם מבחוץ */
 
   /* ---- אירועים ---- */
@@ -189,8 +189,8 @@
       txt("sim-t-color") + nb + ": " + (c ? colorLabel(c) : S.c)];
   }
   function picture(type) {
-    V.snapshot();   /* מצייר עכשיו, כדי שאפשר יהיה להעתיק את הקנבס באותו רגע */
-    var W = 1200, ih = Math.round(Math.max(0.62, Math.min(1.1, cv.height / cv.width)) * W), F = 250, c = d.createElement("canvas"), x = c.getContext("2d"), rtl = d.documentElement.dir === "rtl", pad = 48, L = lines(), fam = getComputedStyle(d.body).fontFamily;
+    var cv = A ? A.cv : $("sim-cv"); if (A) A.v.draw(); else V.snapshot();   /* מצייר עכשיו, כדי שאפשר יהיה להעתיק את הקנבס באותו רגע */
+    var W = 1200, ih = Math.round(Math.max(0.62, Math.min(A ? 1.34 : 1.1, cv.height / cv.width)) * W), F = 250, c = d.createElement("canvas"), x = c.getContext("2d"), rtl = d.documentElement.dir === "rtl", pad = 48, L = lines(), fam = getComputedStyle(d.body).fontFamily;
     c.width = W; c.height = ih + F;
     var k = Math.max(W / cv.width, ih / cv.height), w = cv.width * k, h = cv.height * k;
     x.fillStyle = "#111315"; x.fillRect(0, 0, W, c.height);
@@ -224,12 +224,63 @@
     var done = function () { busy = false; send.removeAttribute("aria-busy"); }; job.then(done, done);
   });
 
+  /* ---- הדמיה על תמונה של הלקוח ----
+     הלקוח מצלם או בוחר תמונה, מסמן את ארבע פינות הפתח, והמוצר מוצב בפתח בפרספקטיבה של התמונה.
+     התמונה נקראת לזיכרון של הדפדפן בלבד: היא לא נשמרת ולא נשלחת, אלא אם הלקוח שולח בעצמו את תמונת ההדמיה. */
+  var phIn = $("ph-in"), phErr = $("ph-err"), H = ["ph-0", "ph-1", "ph-2", "ph-3"].map($), side = "out", phTry = 0;
+  function phErrShow(id) { ["ph-e1", "ph-e2"].forEach(function (k) { $(k).hidden = k !== id; }); phErr.hidden = !id; }
+  function phPlace() { if (!A) return; var W = A.img.width, Hh = A.img.height;
+    H.forEach(function (b, i) { b.style.left = A.c[i][0] / W * 100 + "%"; b.style.top = A.c[i][1] / Hh * 100 + "%"; });
+    $("ph-sv").setAttribute("viewBox", "0 0 " + W + " " + Hh); $("ph-pg").setAttribute("points", A.c.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ")); }
+  /* ארבע הפינות חייבות להקיף שטח בלי להצטלב, ובסדר הנכון */
+  function phOk() { var c = A.c, m = Math.max(A.img.width, A.img.height) * 0.05; for (var i = 0; i < 4; i++) { var p = c[i], q = c[(i + 1) % 4], r = c[(i + 2) % 4]; if ((q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0]) < m * m) return false; } return true; }
+  function phBar() { var m = A.mark; $("ph").className = m ? "mk" : ""; $("ph-ov").hidden = !m; $("ph-done").hidden = !m; $("ph-n1").hidden = !m; $("ph-n2").hidden = m; $("ph-fix").hidden = m; $("ph-open").hidden = m || !A.v.movable(); $("ph-open").setAttribute("aria-pressed", String(open));
+    each("#ph-bar [data-side]", function (b) { b.hidden = m; b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === side)); }); }
+  function phShow() { var o = spec(); o.box = false; o.open = open ? 1 : 0; A.k = o.open; A.v.setSide(side); A.v.setCorners(A.c); if (!A.v.update(o)) { phMark(true); phErrShow("ph-e2"); return; } phBar(); }
+  /* הלקוח קובע גובה, והרוחב מוערך לפי הפרופורציות בתמונה. רוחב שהלקוח משנה בעצמו נשאר כמו שקבע */
+  function phFit() { if (A.mark || (S.h === A.h && S.p === A.p)) return; var pr = P[S.p], r = A.r, w; if (r > 0.1 && r < 12) { w = S.h * r; if (w > pr.w[1]) { w = pr.w[1]; S.h = w / r; } if (w < pr.w[0]) { w = pr.w[0]; S.h = w / r; } S.w = Math.round(w / 5) * 5; S.h = Math.max(pr.h[0], Math.min(pr.h[1], Math.round(S.h / 5) * 5)); } A.h = S.h; A.p = S.p; }
+  function phMark(on) { A.mark = on; phErrShow(""); if (on) { A.v.plain(); phPlace(); phBar(); } else {
+      /* היחס בין הרוחב לגובה נמדד מהתמונה, כדי שהמוצר לא יימתח. המידות עצמן נשארות לבחירת הלקוח */
+A.r = AE3D.openingRatio([A.img.width, A.img.height], A.c); A.h = 0;
+      apply(); } }
+  function phOpen(k) { var t0 = performance.now(), from = A.k, me = A, red = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; me.run = (me.run || 0) + 1; var id = me.run;
+    (function step(t) { if (A !== me || me.run !== id || me.mark) return; var q = red ? 1 : Math.min(1, Math.max(0, t - t0) / 1400), e = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; me.k = from + (k - from) * e; me.v.setOpen(me.k); if (q < 1) requestAnimationFrame(step); })(t0); }
+  function phLeave() { if (!A) return; A.v.dispose(); A = null; $("ph").hidden = true; cv.hidden = false; $("sim-bar").hidden = false; $("sim-hint").hidden = false; $("sim-ph").hidden = false; apply(); }
+  function phStart(file) {
+    phErrShow(""); if (!file || !V) return; var my = ++phTry;
+    Promise.resolve().then(function () { if (!/^image\//.test(file.type || "image/")) throw 0; return createImageBitmap(file, { imageOrientation: "from-image" }); }).then(function (bm) {
+      if (my !== phTry) return; if (Math.min(bm.width, bm.height) < 200) throw 0;
+      var k = Math.min(1, 1600 / Math.max(bm.width, bm.height)), im = d.createElement("canvas"); im.width = Math.round(bm.width * k); im.height = Math.round(bm.height * k); im.getContext("2d").drawImage(bm, 0, 0, im.width, im.height); if (bm.close) bm.close();
+      if (A) A.v.dispose(); if (P[S.p].pg) { S.p = "vit"; var pr = P.vit; S.n = pr.dn; S.w = pr.w[2]; S.h = pr.h[2]; S.s = pr.s[0]; } S.b = 0; open = false;
+      var c = d.createElement("canvas"); c.id = "ph-cv"; c.setAttribute("role", "img"); c.setAttribute("aria-label", cv.getAttribute("aria-label")); $("ph-fit").replaceChild(c, $("ph-cv"));
+      var W = im.width, Hh = im.height; A = { img: im, cv: c, mark: true, k: 0, c: [[W * 0.25, Hh * 0.28], [W * 0.75, Hh * 0.28], [W * 0.75, Hh * 0.72], [W * 0.25, Hh * 0.72]], v: AE3D.mountPhoto(c, { image: im, corners: [], maxSide: 1600, exposure: 0.66, reflection: 2.5, side: side }) };
+      cv.hidden = true; $("sim-bar").hidden = true; $("sim-hint").hidden = true; $("sim-ph").hidden = true; $("ph").hidden = false; fix(); paint(); phMark(true); $("sim-cv").parentNode.scrollIntoView({ block: "start" }); H[0].focus({ preventScroll: true }); window.__ph = A;
+    }).catch(function () { if (my === phTry) phErrShow("ph-e1"); });
+  }
+  /* זכוכית מגדלת בזמן גרירה, כי האצבע מסתירה את הפינה */
+  function loupe(i) { var l = $("ph-lo"), x = l.getContext("2d"), q = A.c[i], z = Math.max(A.img.width, A.img.height) / 14; l.hidden = false; l.className = "ph-lo " + (q[0] < A.img.width / 2 ? "r" : "l");
+    x.fillStyle = "#111"; x.fillRect(0, 0, 220, 220); x.drawImage(A.img, q[0] - z / 2, q[1] - z / 2, z, z, 0, 0, 220, 220); x.strokeStyle = "#ffd400"; x.lineWidth = 2; x.beginPath(); x.moveTo(110, 70); x.lineTo(110, 150); x.moveTo(70, 110); x.lineTo(150, 110); x.stroke(); }
+  function phMove(i, x, y) { A.c[i] = [Math.max(0, Math.min(A.img.width, x)), Math.max(0, Math.min(A.img.height, y))]; phPlace(); phErrShow(""); }
+  H.forEach(function (b, i) { var g = null;
+    b.addEventListener("pointerdown", function (e) { if (!A) return; e.preventDefault(); b.focus({ preventScroll: true }); try { b.setPointerCapture(e.pointerId); } catch (x) {} g = [e.clientX, e.clientY, A.c[i][0], A.c[i][1]]; loupe(i); });
+    b.addEventListener("pointermove", function (e) { if (!g || !A) return; var k = A.img.width / A.cv.getBoundingClientRect().width; phMove(i, g[2] + (e.clientX - g[0]) * k, g[3] + (e.clientY - g[1]) * k); loupe(i); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { b.addEventListener(n, function () { g = null; $("ph-lo").hidden = true; }); });
+    b.addEventListener("keydown", function (e) { var v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!v || !A) return; e.preventDefault(); var st = A.img.width / (e.shiftKey ? 25 : 200); phMove(i, A.c[i][0] + v[0] * st, A.c[i][1] + v[1] * st); });
+  });
+  $("sim-ph").addEventListener("click", function () { phIn.click(); }); $("ph-new").addEventListener("click", function () { phIn.click(); });
+  phIn.addEventListener("change", function () { phStart(phIn.files[0]); phIn.value = ""; });
+  $("ph-done").addEventListener("click", function () { if (!phOk()) { phErrShow("ph-e2"); return; } phMark(false); $("ph-fix").focus({ preventScroll: true }); });
+  $("ph-fix").addEventListener("click", function () { phMark(true); H[0].focus({ preventScroll: true }); });
+  $("ph-open").addEventListener("click", function () { open = !open; phBar(); phOpen(open ? 1 : 0); });
+  $("ph-back").addEventListener("click", function () { phLeave(); $("sim-ph").focus({ preventScroll: true }); });
+  each("#ph-bar [data-side]", function (b) { b.addEventListener("click", function () { side = b.getAttribute("data-side"); phShow(); }); });
+
   function swatches() {
     var box = $("sim-c"), L = (window.AE3D && AE3D.KLIL) || []; if (!L.length) return;
     if (!box.firstChild) L.forEach(function (c) { var b = d.createElement("button"); b.type = "button"; b.className = "sw"; b.setAttribute("data-v", c.code); b.setAttribute("aria-pressed", "false"); b.style.backgroundColor = c.hex; box.appendChild(b); });
     each("#sim-c .sw", function (b) { var c = colorOf(b.getAttribute("data-v")); b.setAttribute("aria-label", colorLabel(c)); b.title = colorLabel(c); });
   }
-  function fail() { $("sim-load").hidden = true; $("sim-no").hidden = false; $("sim-bar").hidden = true; paste.hidden = direct.hidden = true; cv.hidden = true; if (V) { try { V.dispose(); } catch (e) {} V = null; } }
+  function fail() { if (A) { try { A.v.dispose(); } catch (e) {} A = null; } $("ph").hidden = $("sim-ph").hidden = true; $("sim-load").hidden = true; $("sim-no").hidden = false; $("sim-bar").hidden = true; paste.hidden = direct.hidden = true; cv.hidden = true; if (V) { try { V.dispose(); } catch (e) {} V = null; } }
   function gl() { try { return !!(window.WebGL2RenderingContext && d.createElement("canvas").getContext("webgl2")); } catch (e) { return false; } }
 
   fromUrl(); fix(); paint();
@@ -240,7 +291,7 @@
     try {
       var base = "assets/sim/";
       V = AE3D.mount(cv, { textures: { floor: base + "floor_oak.webp", floorRx: 4.2, floorRy: 3.5, stucco: base + "stucco.webp", backdrop: base + "garden_day.webp", backdropEve: base + "garden_eve.webp", backdropSide: base + "garden_day_side.jpg", backdropSideEve: base + "garden_eve_side.jpg", backdropBase: 0.425, roomWall: base + "room_wall.webp", roomWallAspect: 2.4 }, onLost: fail });
-      swatches(); apply();
+      swatches(); apply(); $("sim-ph").hidden = !window.createImageBitmap;
       $("sim-load").hidden = true; $("sim-bar").hidden = false; paste.hidden = !canCopy(); window.__sim = V;
     } catch (e) { fail(); }
   };

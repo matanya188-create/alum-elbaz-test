@@ -24,9 +24,9 @@
 <link rel="apple-touch-icon" href="favicon.png">
 <link rel="preload" href="fonts/plex-hebrew-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="styles.css?v=aca974ad">
-<script src="fresh.js" data-b="20261227-183801"></script>
-<script src="boot.js?v=ee2e9cf9"></script>
+<link rel="stylesheet" href="styles.css?v=03e23463">
+<script src="fresh.js" data-b="20261227-193212"></script>
+<script src="boot.js?v=f866fdd4"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">דילוג לתוכן הראשי</a>
@@ -69,7 +69,7 @@
     <p class="lead" data-i18n="sim.lead">בוחרים מוצר, מידות וצבע, פותחים וסוגרים, ושולחים לנו לקבלת הצעת מחיר.</p>
     <div class="sim-grid">
       <div class="sim-stage" id="sim-stage">
-        <canvas id="sim-cv" role="img" aria-label="הדמיה תלת־ממדית של המוצר" data-i18n-label="sim.cv" data-engine="ae3d.min.js?v=821b508f"></canvas>
+        <canvas id="sim-cv" role="img" aria-label="הדמיה תלת־ממדית של המוצר" data-i18n-label="sim.cv" data-engine="ae3d.min.js?v=907155d5"></canvas>
         <p class="sim-msg" id="sim-load" data-i18n="sim.load">טוען את ההדמיה…</p>
         <p class="sim-msg" id="sim-no" hidden data-i18n="sim.no">המכשיר הזה לא מציג תלת־ממד. אפשר לראות את העבודות שלנו בגלריה, או לשלוח לנו הודעה.</p>
         <div class="sim-bar" id="sim-bar" hidden>
@@ -81,7 +81,27 @@
           <button type="button" class="chip" data-view="out" data-i18n="sim.vout">מבחוץ</button>
           <button type="button" class="chip" data-view="near" data-i18n="sim.vnear">מקרוב</button>
         </div>
-        <p class="sim-hint" data-i18n="sim.hint">גוררים כדי לסובב. גלגלת או צביטה כדי להתקרב.</p>
+        <p class="sim-hint" id="sim-hint" data-i18n="sim.hint">גוררים כדי לסובב. גלגלת או צביטה כדי להתקרב.</p>
+        <button type="button" class="btn ghost" id="sim-ph" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3.2L9 4.6h6L16.8 7H20a1 1 0 0 1 1 1v10.4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.8"/></svg><span data-i18n="ph.btn">לראות את זה על תמונה מהבית שלי</span></button>
+        <input type="file" id="ph-in" accept="image/*" hidden aria-label="תמונה של הפתח" data-i18n-label="ph.in">
+        <div id="ph" hidden>
+          <div class="ph-fit" id="ph-fit" dir="ltr"><canvas id="ph-cv"></canvas>
+            <div id="ph-ov"><svg id="ph-sv" preserveAspectRatio="none" aria-hidden="true"><polygon id="ph-pg"/></svg>
+              <button type="button" class="ph-h" id="ph-0" aria-label="פינה שמאלית עליונה. אפשר להזיז עם החיצים" data-i18n-label="ph.c0"></button><button type="button" class="ph-h" id="ph-1" aria-label="פינה ימנית עליונה. אפשר להזיז עם החיצים" data-i18n-label="ph.c1"></button><button type="button" class="ph-h" id="ph-2" aria-label="פינה ימנית תחתונה. אפשר להזיז עם החיצים" data-i18n-label="ph.c2"></button><button type="button" class="ph-h" id="ph-3" aria-label="פינה שמאלית תחתונה. אפשר להזיז עם החיצים" data-i18n-label="ph.c3"></button>
+              <canvas class="ph-lo" id="ph-lo" width="220" height="220" hidden aria-hidden="true"></canvas></div></div>
+          <div class="sim-bar" id="ph-bar">
+            <button type="button" class="chip on" id="ph-done" data-i18n="ph.done">סימנתי, להציג את ההדמיה</button>
+            <button type="button" class="chip" id="ph-open" aria-pressed="false" data-i18n="sim.open">פתיחה</button>
+            <button type="button" class="chip" data-side="out" aria-pressed="true" data-i18n="ph.out">צולם מבחוץ</button>
+            <button type="button" class="chip" data-side="in" aria-pressed="false" data-i18n="ph.ins">צולם מבפנים</button>
+            <button type="button" class="chip" id="ph-fix" data-i18n="ph.fix">תיקון הסימון</button>
+            <button type="button" class="chip" id="ph-new" data-i18n="ph.new">תמונה אחרת</button>
+            <button type="button" class="chip" id="ph-back" data-i18n="ph.back">חזרה לחדר ההדמיה</button>
+          </div>
+          <p class="sim-hint" id="ph-n1" data-i18n="ph.n1">גוררים את ארבע הנקודות בדיוק לפינות הפתח. התמונה נשארת במכשיר שלכם ולא נשלחת לשום מקום.</p>
+          <p class="sim-hint" id="ph-n2" hidden data-i18n="ph.n2">עכשיו בוחרים מוצר, צבע וחלוקה, ורואים אותם אצלכם בבית. קובעים את הגובה, והרוחב מוערך לפי התמונה (אפשר לתקן). המידה הסופית נקבעת במדידה שלנו. התוצאה הכי טובה מתקבלת על פתח ריק, בתמונה ביום ומול הפתח.</p>
+        </div>
+        <p class="sim-hint ph-err" id="ph-err" role="alert" hidden><span id="ph-e1" hidden data-i18n="ph.e1">לא הצלחנו לפתוח את התמונה. נסו תמונה אחרת, בפורמט JPG או PNG.</span><span id="ph-e2" hidden data-i18n="ph.e2">הסימון לא מתאים לפתח. גררו כל נקודה לפינה שלה, בלי שהקווים יצטלבו.</span></p>
       </div>
       <div class="sim-panel">
         <fieldset><legend data-i18n="sim.prod">מוצר</legend><div class="chips" id="sim-p"><button type="button" class="chip" data-v="ws" aria-pressed="false" data-i18n="sim.p.ws">חלון הזזה</button><button type="button" class="chip" data-v="wh" aria-pressed="false" data-i18n="sim.p.wh">חלון ציר ודריי קיפ</button><button type="button" class="chip" data-v="be" aria-pressed="false" data-i18n="sim.p.be">חלון בלגי</button><button type="button" class="chip" data-v="vit" aria-pressed="false" data-i18n="sim.p.vit">ויטרינה</button><button type="button" class="chip" data-v="door" aria-pressed="false" data-i18n="sim.p.door">דלת</button><button type="button" class="chip" data-v="arw" aria-pressed="false" data-i18n="sim.p.arw">חלון קשת</button><button type="button" class="chip" data-v="ard" aria-pressed="false" data-i18n="sim.p.ard">דלת קשת</button><button type="button" class="chip" data-v="lou" aria-pressed="false" data-i18n="sim.p.lou">תריס רפפות</button><button type="button" class="chip" data-v="pal" aria-pressed="false" data-i18n="sim.p.pal">פרגולת אלומיניום</button><button type="button" class="chip" data-v="pel" aria-pressed="false" data-i18n="sim.p.pel">פרגולה חשמלית</button></div></fieldset>
@@ -148,7 +168,7 @@
 <div id="nt-t" hidden><span data-k="ord" data-i18n="nt.ord">הזמנה</span><span data-k="done" data-i18n="nt.done">הושלם השלב:</span><span data-k="next" data-i18n="nt.next">השלב הבא:</span><span data-k="given" data-i18n="nt.given">ההזמנה נמסרה, ותעודת האחריות מחכה לכם באזור האישי.</span><span data-k="st1" data-i18n="tr.st1">קליטת הזמנה</span><span data-k="st2" data-i18n="tr.st2">הכנת חומר וצביעה</span><span data-k="st3" data-i18n="tr.st3">מדידות סופיות</span><span data-k="st4" data-i18n="tr.st4">ייצור במפעל</span><span data-k="st5" data-i18n="tr.st5">מוכן להתקנה</span><span data-k="st6" data-i18n="tr.st6">התקנה בשטח</span><span data-k="st7" data-i18n="tr.st7">מסירה ואחריות</span></div>
 <script src="track-demo.js"></script>
 <script type="module" src="notify.js?v=5a2d34db"></script>
-<script src="sim.js?v=b34f8937" defer></script>
-<script src="site.js?v=c594986f" defer></script>
+<script src="sim.js?v=e03a7ca6" defer></script>
+<script src="site.js?v=62ae0501" defer></script>
 </body>
 </html>
