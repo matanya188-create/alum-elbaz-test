@@ -229,8 +229,8 @@ function render() {
       const dl = el("dl", "");
       [["wr.name", o.name], ["wr.no", o.no], ["wr.addr", o.addr], ["wr.title", o.title], ["wr.given", day(given)]].forEach(r => { if (!r[1]) return; const row = el("div", ""); row.appendChild(el("dt", "", tx(r[0]))); row.appendChild(el("dd", "", r[1])); dl.appendChild(row); });
       body.appendChild(dl); body.appendChild(el("p", "tr-wrtxt", tx("wr.txt")));
-      body.appendChild(el("h4", "tr-wrno", tx("wr.x0"))); const xl = el("ul", "tr-wrlist"); for (let i = 1; i <= 5; i++) xl.appendChild(el("li", "", tx("wr.x" + i))); body.appendChild(xl);
-      body.appendChild(el("p", "tr-wrtxt", tx("wr.x6")));
+      body.appendChild(el("h4", "tr-wrno", tx("wr.x0"))); const xl = el("ul", "tr-wrlist"); for (let i = 1; i <= 4; i++) xl.appendChild(el("li", "", tx("wr.x" + i))); body.appendChild(xl);
+      body.appendChild(el("p", "tr-wrtxt", tx("wr.x5")));
       body.appendChild(el("p", "tr-sign", "Alum Elbaz Ltd."));
       const b = el("button", "btn ghost tr-print", tx("wr.print")); b.type = "button";
       b.addEventListener("click", () => { d.querySelectorAll(".tr-ord.prt").forEach(x => x.classList.remove("prt")); sec.classList.add("prt"); d.documentElement.classList.add("trprt"); window.print(); });
